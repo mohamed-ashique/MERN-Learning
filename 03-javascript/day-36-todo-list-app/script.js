@@ -30,11 +30,9 @@ function showStatus(message, type) {
 }
 
 function getFilteredTasks() {
-
   let filteredTasks = tasks;
 
   if (currentFilter === "completed") {
-    
     filteredTasks = filteredTasks.filter(function (task) {
       return task.isCompleted === true;
     });
@@ -54,11 +52,9 @@ function getFilteredTasks() {
 }
 
 function updateTaskSummary() {
-
   if (tasks.length === 0) {
     showStatus("Add your first task.", "");
     return;
-
   }
 
   const completedTasks = tasks.filter(function (task) {
@@ -74,16 +70,17 @@ function updateTaskSummary() {
 }
 
 function renderTasks() {
-  taskList.innerHTML = "";
+  taskList.textContent = "";
 
   const filteredTasks = getFilteredTasks();
 
   if (filteredTasks.length === 0) {
-    taskList.innerHTML = `
-      <li class="empty-message">
-        No tasks found.
-      </li>
-    `;
+    const emptyMessage = document.createElement("li");
+
+    emptyMessage.className = "empty-message";
+    emptyMessage.textContent = "No tasks found.";
+
+    taskList.appendChild(emptyMessage);
 
     updateTaskSummary();
     return;
@@ -94,27 +91,48 @@ function renderTasks() {
     const completeButtonText = task.isCompleted ? "Undo" : "Complete";
     const completeButtonClass = task.isCompleted ? "undo-btn" : "complete-btn";
 
-    taskList.innerHTML += `
-      <li class="task-item">
-        <span class="task-text ${completedClass}">
-          ${task.text}
-        </span>
+    // Create task item
+    const li = document.createElement("li");
+    li.className = "task-item";
 
-        <div class="task-actions">
-          <button class="${completeButtonClass}" data-id="${task.id}">
-            ${completeButtonText}
-          </button>
+    // Create task text
+    const span = document.createElement("span");
+    span.className = `task-text ${completedClass}`;
+    span.textContent = task.text;
 
-          <button class="edit-btn" data-id="${task.id}">
-            Edit
-          </button>
+    // Create button container
+    const actions = document.createElement("div");
+    actions.className = "task-actions";
 
-          <button class="delete-btn" data-id="${task.id}">
-            Delete
-          </button>
-        </div>
-      </li>
-    `;
+    // Create Complete / Undo button
+    const completeBtn = document.createElement("button");
+    completeBtn.className = completeButtonClass;
+    completeBtn.textContent = completeButtonText;
+    completeBtn.dataset.id = task.id;
+
+    // Create Edit button
+    const editBtn = document.createElement("button");
+    editBtn.className = "edit-btn";
+    editBtn.textContent = "Edit";
+    editBtn.dataset.id = task.id;
+
+    // Create Delete button
+    const deleteBtn = document.createElement("button");
+    deleteBtn.className = "delete-btn";
+    deleteBtn.textContent = "Delete";
+    deleteBtn.dataset.id = task.id;
+
+    // Add buttons to actions container
+    actions.appendChild(completeBtn);
+    actions.appendChild(editBtn);
+    actions.appendChild(deleteBtn);
+
+    // Add text and actions to task item
+    li.appendChild(span);
+    li.appendChild(actions);
+
+    // Add task item to the webpage
+    taskList.appendChild(li);
   }
 
   updateTaskSummary();
