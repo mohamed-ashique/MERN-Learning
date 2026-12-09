@@ -239,3 +239,10 @@ button:hover {
   border-radius: 8px;
   border: 1px dashed #cbd5e1;
 }
+
+.task-summary {
+  text-align: center;
+  font-size: 14px;
+  color: #64748b;
+  margin: 15px 0;
+}

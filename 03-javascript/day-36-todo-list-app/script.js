@@ -8,6 +8,7 @@ const clearAllBtn = document.getElementById("clear-all-btn");
 const clearCompletedBtn = document.getElementById("clear-completed-btn");
 const searchInput = document.getElementById("search-input");
 const filterButtons = document.querySelector(".filter-buttons");
+const taskSummary = document.getElementById("task-summary");
 
 let tasks = JSON.parse(localStorage.getItem("todoTasks")) || [];
 let currentFilter = "all";
@@ -52,21 +53,25 @@ function getFilteredTasks() {
 }
 
 function updateTaskSummary() {
-  if (tasks.length === 0) {
-    showStatus("Add your first task.", "");
-    return;
-  }
-
   const completedTasks = tasks.filter(function (task) {
     return task.isCompleted === true;
   });
 
   const pendingTasks = tasks.length - completedTasks.length;
 
-  showStatus(
-    `Total: ${tasks.length} | Completed: ${completedTasks.length} | Pending: ${pendingTasks}`,
-    "success",
-  );
+  taskSummary.textContent =
+    `Total: ${tasks.length} | Completed: ${completedTasks.length} | Pending: ${pendingTasks}`;
+}
+
+function createTaskButton(text, className, taskId) {
+  const button = document.createElement("button");
+
+  button.textContent = text;
+  button.className = className;
+  button.dataset.id = taskId;
+  button.type = "button";
+
+  return button;
 }
 
 function renderTasks() {
@@ -104,23 +109,15 @@ function renderTasks() {
     const actions = document.createElement("div");
     actions.className = "task-actions";
 
-    // Create Complete / Undo button
-    const completeBtn = document.createElement("button");
-    completeBtn.className = completeButtonClass;
-    completeBtn.textContent = completeButtonText;
-    completeBtn.dataset.id = task.id;
+    const completeBtn = createTaskButton(
+      completeButtonText,
+      completeButtonClass,
+      task.id,
+    );
 
-    // Create Edit button
-    const editBtn = document.createElement("button");
-    editBtn.className = "edit-btn";
-    editBtn.textContent = "Edit";
-    editBtn.dataset.id = task.id;
+    const editBtn = createTaskButton("Edit", "edit-btn", task.id);
 
-    // Create Delete button
-    const deleteBtn = document.createElement("button");
-    deleteBtn.className = "delete-btn";
-    deleteBtn.textContent = "Delete";
-    deleteBtn.dataset.id = task.id;
+    const deleteBtn = createTaskButton("Delete", "delete-btn", task.id);
 
     // Add buttons to actions container
     actions.appendChild(completeBtn);
@@ -308,24 +305,22 @@ filterButtons.addEventListener("click", function (event) {
 });
 
 taskList.addEventListener("click", function (event) {
-  if (event.target.classList.contains("delete-btn")) {
-    const taskId = Number(event.target.dataset.id);
+  const clickedButton = event.target.closest("button[data-id]");
 
+  if (!clickedButton) {
+    return;
+  }
+
+  const taskId = Number(clickedButton.dataset.id);
+
+  if (clickedButton.classList.contains("delete-btn")) {
     deleteTask(taskId);
-  }
-
-  if (event.target.classList.contains("edit-btn")) {
-    const taskId = Number(event.target.dataset.id);
-
+  } else if (clickedButton.classList.contains("edit-btn")) {
     editTask(taskId);
-  }
-
-  if (
-    event.target.classList.contains("complete-btn") ||
-    event.target.classList.contains("undo-btn")
+  } else if (
+    clickedButton.classList.contains("complete-btn") ||
+    clickedButton.classList.contains("undo-btn")
   ) {
-    const taskId = Number(event.target.dataset.id);
-
     toggleTaskComplete(taskId);
   }
 });
