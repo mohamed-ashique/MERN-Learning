@@ -59,8 +59,7 @@ function updateTaskSummary() {
 
   const pendingTasks = tasks.length - completedTasks.length;
 
-  taskSummary.textContent =
-    `Total: ${tasks.length} | Completed: ${completedTasks.length} | Pending: ${pendingTasks}`;
+  taskSummary.textContent = `Total: ${tasks.length} | Completed: ${completedTasks.length} | Pending: ${pendingTasks}`;
 }
 
 function createTaskButton(text, className, taskId) {
